@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trip Packing List</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday travel tool
+   IDEA a luggage tag and a weather board: the trip details up top, the forecast strip, then the list you tick off
+   PICTURE the day by day weather strip for the trip, drawn as temperature bars with sky icons
+   COLOUR deep sea blue band, white paper, luggage-tag orange accent, sky blue for rain
+   TYPE Archivo 800 display + Public Sans text
+   LAYOUT laptop: blue band with form left and weather right, list in two columns below; phone: form, weather, list stacked with a sticky progress bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1622);--ink:light-dark(#0d1b2a,#e8eef5);--soft:light-dark(#5a6b7d,#9fb0c2);--line:light-dark(#dde4ec,#22344a);--band:light-dark(#0a3d62,#0a2740);--bandink:#ffffff;--bandsoft:#b9d3ea;--panel:light-dark(#f3f7fb,#102133);--acc:#ff7a1a;--accink:#1a0d00;--rain:#4fa8f0;--warm:#ffb347;--cold:#7cc4ff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Public Sans",system-ui,sans-serif;margin:0;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:var(--bandink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(24px,4vw,44px))}
+.top h1{font-size:clamp(32px,5vw,48px);font-weight:800;margin-bottom:6px}
+.top .sub{color:var(--bandsoft);margin:0 0 22px}
+.grid{display:grid;gap:clamp(20px,3vw,40px);grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+#f{background:#ffffff14;border:1px solid #ffffff2e;border-radius:14px;padding:18px;display:grid;gap:14px;align-self:start}
+label{display:block;font-size:14px;font-weight:600;color:var(--bandsoft);margin-bottom:5px}
+input[type=text],input[type=date],input[type=number]{width:100%;font:16px "Public Sans",sans-serif;padding:11px 12px;border-radius:9px;border:1px solid #ffffff55;background:#ffffff;color:#0d1b2a}
+.row3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 5.5em;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:500 15px "Public Sans",sans-serif;border:1px solid #ffffff55;background:transparent;color:#fff;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.chip:hover{border-color:#fff}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accink);font-weight:600}
+.custom{display:flex;gap:8px}
+.custom input{flex:1}
+.btn{font:600 16px "Public Sans",sans-serif;border:0;border-radius:10px;padding:12px 18px;min-height:46px;cursor:pointer;background:var(--acc);color:var(--accink)}
+.btn:hover{filter:brightness(1.06)}.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:#fff;border:1px solid #ffffff66}
+.btn:disabled{opacity:.6;cursor:wait}
+.check{display:flex;gap:8px;align-items:center;font-size:15px;color:#fff}
+.check input{width:20px;height:20px;accent-color:var(--acc);flex:none}
+.wx{display:flex;flex-direction:column;gap:12px;min-height:300px}
+.wxhead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px 16px}
+.wxhead h2{font-size:clamp(24px,3vw,32px)}
+.wxnote{color:var(--bandsoft);font-size:14px;margin:0}
+.unit{display:flex;border:1px solid #ffffff55;border-radius:8px;overflow:hidden}
+.unit button{font:600 14px "Public Sans",sans-serif;background:transparent;color:#fff;border:0;padding:6px 12px;min-height:34px;cursor:pointer}
+.unit button[aria-pressed=true]{background:#fff;color:var(--band)}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(58px,1fr);gap:6px;overflow-x:auto;padding-bottom:6px;flex:1}
+.day{background:#ffffff12;border-radius:10px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:220px;text-align:center}
+.day .dn{font-size:13px;color:var(--bandsoft);white-space:nowrap}
+.day svg{width:34px;height:34px}
+.tcol{flex:1;width:100%;position:relative;min-height:90px}
+.tbar{position:absolute;left:50%;width:10px;margin-left:-5px;border-radius:6px;background:linear-gradient(var(--warm),var(--cold))}
+.thi,.tlo{position:absolute;left:0;right:0;font:600 14px Archivo,sans-serif;white-space:nowrap}
+.tlo{color:var(--bandsoft)}
+.rp{font-size:13px;color:var(--rain);white-space:nowrap;font-weight:600}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px}
+.stat{background:#ffffff12;border-radius:10px;padding:12px 14px}
+.stat b{display:block;font:800 clamp(26px,3.4vw,36px) Archivo,sans-serif;white-space:nowrap}
+.stat span{font-size:14px;color:var(--bandsoft)}
+.flags{display:flex;flex-wrap:wrap;gap:6px}
+.flag{font-size:14px;background:#ffffff1c;border-radius:6px;padding:3px 9px}
+.manual{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--bandsoft)}
+.manual .chip{min-height:34px;padding:5px 12px;font-size:14px}
+.err{background:#ff7a1a22;border:1px solid var(--acc);border-radius:10px;padding:10px 12px;font-size:15px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:12px}
+.barin{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.barin h2{font-size:clamp(22px,3vw,30px)}
+.prog{flex:1 1 160px;height:10px;background:var(--line);border-radius:6px;overflow:hidden;min-width:120px}
+.prog i{display:block;height:100%;background:var(--acc);width:0;transition:width .25s}
+.count{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lnk{font:500 15px "Public Sans",sans-serif;background:none;border:0;color:var(--soft);text-decoration:underline;cursor:pointer;padding:8px 4px}
+.cols{columns:2 340px;column-gap:clamp(20px,3vw,40px)}
+.cat{break-inside:avoid;margin-bottom:26px}
+.cat h3{font-size:20px;padding-bottom:8px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;gap:10px}
+.cat h3 small{font:500 14px "Public Sans",sans-serif;color:var(--soft)}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:flex-start;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+li input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--acc);flex:none;cursor:pointer}
+li label{flex:1;color:var(--ink);font-weight:500;font-size:16px;margin:0;cursor:pointer}
+li .why{display:block;font-size:13px;color:var(--soft);font-weight:400}
+li.done label{color:var(--soft);text-decoration:line-through}
+li .qty{font:700 15px Archivo,sans-serif;white-space:nowrap;color:var(--soft)}
+li .x{background:none;border:0;color:var(--soft);font-size:20px;line-height:1;cursor:pointer;width:40px;height:40px;margin:-9px -8px -9px 4px;flex:none;opacity:.55}
+li .x:hover{opacity:1;color:var(--acc)}
+.add{display:flex;gap:8px;margin-top:8px}
+.add input{flex:1;font:15px "Public Sans",sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.add button{font:600 14px "Public Sans",sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer}
+.foot{color:var(--soft);font-size:14px}
+@media(max-width:600px){.row3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row3 .days{grid-column:1/-1}.day{min-height:190px}}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+</style>
+
+<header class="band top">
+  <div class="wrap">
+    <h1>Pack for the trip</h1>
+    <p class="sub">Tell it where, when and what you're doing. It checks the weather for those dates and builds the list.</p>
+    <div class="grid">
+      <form id="f" autocomplete="off">
+        <div>
+          <label for="dest">Destination</label>
+          <input type="text" id="dest" placeholder="City or region, e.g. Lisbon" required>
+        </div>
+        <div class="row3">
+          <div><label for="d1">From</label><input type="date" id="d1"></div>
+          <div><label for="d2">To</label><input type="date" id="d2"></div>
+          <div class="days"><label for="nd">Days</label><input type="number" id="nd" min="1" max="60" value="7"></div>
+        </div>
+        <div>
+          <label>Activities</label>
+          <div class="chips" id="acts"></div>
+        </div>
+        <div class="custom">
+          <input type="text" id="cust" placeholder="Add your own, e.g. tennis" aria-label="Custom activity">
+          <button type="button" class="btn ghost" id="addAct">Add</button>
+        </div>
+        <div id="cragw" hidden><label for="crag">Climbing type</label><select id="crag" style="width:100%;font:16px 'Public Sans',sans-serif;padding:10px 12px;border-radius:9px;border:1px solid #ffffff55;background:#fff;color:#0d1b2a"><option value="indoor">Indoor wall</option><option value="crag">Outdoor crag (adds rope, quickdraws, guidebook)</option><option value="boulder">Bouldering (crash pad, no harness or ropes)</option></select></div>
+        <label class="check"><input type="checkbox" id="intl" checked> Going abroad with different plugs (adds passport and plug adapter)</label>
+        <button class="btn" id="go">Make my list</button>
+      </form>
+      <section class="wx" id="wx" aria-live="polite"></section>
+    </div>
+  </div>
+</header>
+
+<div class="band bar"><div class="wrap barin">
+  <h2 id="lt">Your list</h2>
+  <div class="prog" aria-hidden="true"><i id="pi"></i></div>
+  <span class="count" id="cnt">0 of 0 packed</span>
+  <button class="lnk" id="clr" type="button">Untick all</button>
+</div></div>
+
+<main class="band" style="padding-top:20px">
+  <div class="wrap">
+    <div class="cols" id="list"></div>
+    <p class="foot">Ticks, added items and removed items are saved in this browser for each trip. Weather comes from Open-Meteo where it can be reached, otherwise from typical climate for those dates.</p>
+  </div>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const ACTS=[['beach','Beach'],['surf','Surfing'],['dinner','Nice dinners'],['bday','Birthday visit'],['climb','Climbing trip'],['football','Football away day (playing)'],['hike','Hiking'],['work','Business'],['gym','Gym or running'],['ski','Skiing']];
+const CATS=['Documents','Clothes','Weather gear','Toiletries','Tech','Other'];
+let state={trip:null,wx:null,unit:'C',acts:new Set(),custom:[]};
+let busy=false;
+
+const iso=d=>d.toISOString().slice(0,10);
+const addDays=(s,n)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return iso(d)};
+const diff=(a,b)=>Math.round((new Date(b+'T12:00:00Z')-new Date(a+'T12:00:00Z'))/864e5);
+const today=iso(new Date());
+const T=c=>state.unit==='F'?Math.round(c*9/5+32):Math.round(c);
+
+/* ---------- form ---------- */
+function drawChips(){
+  const all=[...ACTS,...state.custom.map(c=>['c:'+c,c])];
+  $('#acts').innerHTML=all.map(([k,n])=>`<button type="button" class="chip" data-k="${esc(k)}" aria-pressed="${state.acts.has(k)}">${esc(n)}</button>`).join('');
+}
+const cragShow=()=>{$('#cragw').hidden=!state.acts.has('climb')};
+$('#acts').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;state.acts.has(k)?state.acts.delete(k):state.acts.add(k);b.setAttribute('aria-pressed',state.acts.has(k));cragShow()});
+function addCustom(){const v=$('#cust').value.trim();if(!v)return;if(!state.custom.includes(v))state.custom.push(v);state.acts.add('c:'+v);$('#cust').value='';drawChips()}
+$('#addAct').onclick=addCustom;
+$('#cust').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addCustom()}});
+$('#d1').addEventListener('change',()=>{const a=$('#d1').value;if(!a)return;const n=+$('#nd').value||7;if(!$('#d2').value||$('#d2').value<a)$('#d2').value=addDays(a,n-1);$('#nd').value=diff(a,$('#d2').value)+1});
+$('#d2').addEventListener('change',()=>{const a=$('#d1').value,b=$('#d2').value;if(a&&b&&b>=a)$('#nd').value=diff(a,b)+1});
+$('#nd').addEventListener('change',()=>{const a=$('#d1').value,n=Math.max(1,+$('#nd').value||1);if(a)$('#d2').value=addDays(a,n-1)});
+
+/* ---------- weather ---------- */
+async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error('http '+r.status);return r.json()}
+async function openMeteo(dest,d1,d2){
+  const g=await getJSON('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name='+encodeURIComponent(dest));
+  const p=g.results&&g.results[0];if(!p)throw Object.assign(new Error('notfound'),{nf:1});
+  const place=[p.name,p.admin1&&p.admin1!==p.name?p.admin1:null,p.country].filter(Boolean).join(', ');
+  const vars='temperature_2m_max,temperature_2m_min,precipitation_sum,weather_code,wind_speed_10m_max,relative_humidity_2m_mean';
+  const ahead=diff(today,d2);
+  if(diff(today,d1)>=0&&ahead<=15){
+    const f=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&daily=${vars},precipitation_probability_max,uv_index_max&timezone=auto&start_date=${d1}&end_date=${d2}`);
+    const D=f.daily;
+    return {place,source:'forecast',note:'Forecast from Open-Meteo',days:D.time.map((t,i)=>({date:t,hi:D.temperature_2m_max[i],lo:D.temperature_2m_min[i],rp:D.precipitation_probability_max[i],mm:D.precipitation_sum[i],code:D.weather_code[i],uv:D.uv_index_max[i],wind:D.wind_speed_10m_max?.[i],hum:D.relative_humidity_2m_mean?.[i]}))};
+  }
+  /* beyond forecast range: average the same dates over the last 3 years */
+  const yrs=[1,2,3],n=diff(d1,d2)+1,acc=[];
+  const runs=await Promise.all(yrs.map(y=>{const s=addDays(d1,-365*y),e=addDays(s,n-1);return getJSON(`https://archive-api.open-meteo.com/v1/archive?latitude=${p.latitude}&longitude=${p.longitude}&daily=${vars}&timezone=auto&start_date=${s}&end_date=${e}`).catch(()=>null)}));
+  const ok=runs.filter(Boolean);if(!ok.length)throw new Error('archive');
+  for(let i=0;i<n;i++){
+    const v=k=>ok.map(r=>(r.daily[k]||[])[i]).filter(x=>x!=null);
+    const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+    const mm=v('precipitation_sum'),codes=v('weather_code');
+    acc.push({date:addDays(d1,i),hi:avg(v('temperature_2m_max')),lo:avg(v('temperature_2m_min')),mm:avg(mm),rp:mm.length?Math.round(100*mm.filter(x=>x>=1).length/mm.length):null,code:codes.length?Math.max(...codes):3,wind:avg(v('wind_speed_10m_max')),hum:avg(v('relative_humidity_2m_mean'))});
+  }
+  return {place,source:'history',note:`Too far out for a forecast, so this is the same dates averaged over the last ${ok.length} years`,days:acc};
+}
+async function claudeClimate(dest,d1,d2){
+  const s=await window.claude?.use?.('sample');if(!s)throw new Error('nosample');
+  const r=await s.json(`Give the typical weather for a trip to "${dest}" from ${d1} to ${d2}, based on climate normals for that place and time of year. Reply with only JSON like {"place":"Lisbon, Portugal","hi":15,"lo":9,"rainChancePct":35,"uv":"low","snow":false,"humidityPct":75,"windKmh":20,"rainyDaysPct":40,"seaTempC":16,"summary":"Mild and often wet, short days"}. Temperatures in Celsius, hi is the typical daily max, lo the typical overnight min, rainChancePct the chance of rain on a given day, rainyDaysPct the share of days with rain, windKmh the typical daily max wind. If the place is not real or unclear, reply {"place":null}.`,{modelTier:'quick'});
+  if(!r||!r.place)throw Object.assign(new Error('notfound'),{nf:1});
+  return {place:String(r.place),source:'claude',note:'Typical weather for these dates, estimated from climate averages (live weather service was not reachable from here)',agg:{hi:+r.hi,lo:+r.lo,rp:+r.rainChancePct||0,uv:r.uv==='high'||r.uv==='very high'?7:r.uv==='moderate'?4:2,snow:!!r.snow,sea:r.seaTempC!=null?+r.seaTempC:null,wind:+r.windKmh||0,hum:+r.humidityPct||0,wetShare:(+r.rainyDaysPct||0)/100,mid:+r.hi>=15&&+r.hi<25},summary:String(r.summary||'')};
+}
+function aggOf(wx){
+  if(wx.agg)return wx.agg;
+  const d=wx.days.filter(x=>x.hi!=null);
+  const rp=d.map(x=>x.rp??(x.mm>=1?70:10));
+  const wetDays=d.filter((x,i)=>rp[i]>=40||(x.mm??0)>=1).length;
+  return {hi:Math.max(...d.map(x=>x.hi)),lo:Math.min(...d.map(x=>x.lo)),rp:Math.max(...rp),wetDays,wetShare:d.length?wetDays/d.length:0,uv:Math.max(...d.map(x=>x.uv??(x.hi>=25?7:3))),snow:d.some(x=>[71,73,75,77,85,86].includes(x.code)),wind:Math.max(0,...d.map(x=>x.wind??0)),hotHum:d.some(x=>x.hi>=25&&(x.hum??0)>80),mid:d.some(x=>x.hi>=15&&x.hi<25)};
+}
+const MANUAL={hot:{hi:31,lo:22},warm:{hi:25,lo:16},mild:{hi:18,lo:10},cold:{hi:8,lo:1},freezing:{hi:-2,lo:-10}};
+function manualWx(kind,wet){const m=MANUAL[kind];return {place:state.trip?.dest||'',source:'manual',note:'Weather set by you',agg:{hi:m.hi,lo:m.lo,rp:wet?60:10,wetShare:wet?.6:0,uv:m.hi>=25?7:3,snow:kind==='freezing'&&wet,wind:0,mid:m.hi>=15&&m.hi<25}}}
+
+function icon(code,rp){
+  const sun='<circle cx="17" cy="15" r="7" fill="#ffc93c"/>';
+  const cloud=c=>`<path d="M9 26h17a6 6 0 0 0 0-12 8 8 0 0 0-15 2 5 5 0 0 0-2 10z" fill="${c}"/>`;
+  const drops='<path d="M12 29l-2 4M18 29l-2 4M24 29l-2 4" stroke="#4fa8f0" stroke-width="2.4" stroke-linecap="round"/>';
+  const snow='<g fill="#e8f4ff"><circle cx="11" cy="31" r="1.8"/><circle cx="18" cy="32" r="1.8"/><circle cx="25" cy="31" r="1.8"/></g>';
+  let b;
+  if([71,73,75,77,85,86].includes(code))b=cloud('#cfe0ef')+snow;
+  else if(code>=51||(rp??0)>=50)b=cloud('#cfe0ef')+drops;
+  else if(code>=2||(rp??0)>=30)b=sun+cloud('#e9f1f8');
+  else b=sun.replace('r="7"','r="9"').replace('cy="15"','cy="18"');
+  return `<svg viewBox="0 0 36 36" aria-hidden="true">${b}</svg>`;
+}
+function drawWx(msg){
+  const w=state.wx,el=$('#wx');
+  const unitBtns='';
+  const manual=`<div class="manual">Not right? Set it yourself: ${Object.keys(MANUAL).map(k=>`<button type="button" class="chip" data-m="${k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}<label class="check" style="margin:0"><input type="checkbox" id="mwet"> Rainy</label></div>`;
+  if(msg){el.innerHTML=`<div class="wxhead"><h2>Weather</h2>${unitBtns}</div>${msg}${state.trip?manual:''}`;return}
+  if(!w){el.innerHTML=`<div class="wxhead"><h2>Weather</h2>${unitBtns}</div><p class="wxnote">Add dates to see the weather for your trip.</p>`;return}
+  const a=aggOf(w),flags=flagsOf(a);
+  let body;
+  if(w.days&&w.days.length){
+    const hiMax=Math.max(...w.days.map(d=>d.hi)),loMin=Math.min(...w.days.map(d=>d.lo)),span=Math.max(1,hiMax-loMin);
+    body=`<div class="strip">${w.days.map(d=>{
+      const top=(hiMax-d.hi)/span*70+12,h=Math.max(4,(d.hi-d.lo)/span*70);
+      const dt=new Date(d.date+'T12:00:00Z'),dn=dt.toLocaleDateString('en-GB',{weekday:'short',timeZone:'UTC'})+' '+dt.getUTCDate();
+      return `<div class="day"><span class="dn">${esc(dn)}</span>${icon(d.code,d.rp)}<div class="tcol"><span class="thi" style="top:calc(${top}% - 20px)">${T(d.hi)}°</span><span class="tbar" style="top:${top}%;height:${h}%"></span><span class="tlo" style="top:calc(${top+h}% + 2px)">${T(d.lo)}°</span></div><span class="rp">${d.rp!=null?Math.round(d.rp)+'%':''}</span></div>`}).join('')}</div>`;
+  }else{
+    body=`<div class="sum"><div class="stat"><b>${T(a.hi)}°</b><span>typical high</span></div><div class="stat"><b>${T(a.lo)}°</b><span>typical low</span></div><div class="stat"><b>${Math.round(a.rp)}%</b><span>chance of rain on a given day</span></div>${a.sea!=null?`<div class="stat"><b>${T(a.sea)}°</b><span>sea temperature</span></div>`:''}</div>${w.summary?`<p class="wxnote" style="color:#fff">${esc(w.summary)}</p>`:''}`;
+  }
+  el.innerHTML=`<div class="wxhead"><h2>${esc(w.place||'Weather')}</h2>${unitBtns}</div><p class="wxnote">${esc(w.note)}${w.days?'. Percent is chance of rain.':''}</p>${body}<div class="flags">${flags.map(f=>`<span class="flag">${esc(f)}</span>`).join('')}</div>${manual}`;
+}
+$('#wx').addEventListener('click',e=>{
+  const u=e.target.closest('[data-u]');if(u){state.unit=u.dataset.u;store.set('pl:unit',state.unit);drawWx();render();return}
+  const m=e.target.closest('[data-m]');if(m&&state.trip){state.wx=manualWx(m.dataset.m,$('#mwet')?.checked);saveLast();drawWx();render()}
+});
+function flagsOf(a){const f=[];if(a.hi>=25)f.push('Hot days');else if(a.mid)f.push('Mild days');if(a.lo<0)f.push('Below freezing');else if(a.lo<10)f.push('Cold nights');if(a.rp>=40)f.push(a.wetDays?`Rain likely on ${a.wetDays} day${a.wetDays>1?'s':''}`:'Rain likely');if(a.snow)f.push('Snow possible');if(a.uv>=6)f.push('Strong sun');if(a.wind>40)f.push('Windy');if(a.hotHum||(a.hi>=25&&a.hum>80))f.push('Hot and humid');return f}
+
+/* ---------- list ---------- */
+function build(trip,wx){
+  /* follows the "Packing list rules" doc */
+  const n=trip.days,d=Math.min(n,7),A=trip.acts,has=k=>A.includes(k),items=new Map();
+  const a=wx?aggOf(wx):{hi:20,lo:12,rp:20,uv:4,snow:false,wind:0,mid:true,wetShare:0};
+  const add=(cat,id,name,qty,why)=>{const o=items.get(id);if(o){if(qty)o.qty=Math.max(o.qty||0,qty);if(why&&!o.why.includes(why))o.why.push(why)}else items.set(id,{id,cat,name,qty:qty||null,why:why?[why]:[]})};
+  const A_=(cat,list,why)=>list.forEach(x=>{const [name,qty,w]=Array.isArray(x)?x:[x];add(cat,name.toLowerCase().replace(/[^a-z0-9]+/g,'-'),name,qty,w||why)});
+  const Dc='Documents',C='Clothes',W='Weather gear',Ty='Toiletries',Te='Tech',O='Other';
+  const size=n<=4?'travel size':'full size';
+  /* base */
+  const dayTrip=n===1;
+  A_(Dc,[trip.intl?'Passport':'ID','Wallet','Bank cards','Some local cash']);
+  if(!dayTrip)A_(Dc,['Travel insurance details','Booking confirmations']);
+  A_(Te,['Phone','Phone charger','Power bank','Headphones']);
+  if(trip.intl)A_(Te,[['Plug adapter',0,'different plugs']]);
+  if(dayTrip)A_(Ty,['Toothbrush','Deodorant','Any medication','Small first aid kit']);
+  else A_(Ty,['Toothbrush',[`Toothpaste (${size})`],'Deodorant',[`Shampoo (${size})`],'Razor','Any medication','Small first aid kit']);
+  const lw=n>7?'assumes laundry, capped at 7 days':'';
+  A_(C,[['Underwear',dayTrip?1:d+1,lw],['Socks',dayTrip?1:d+1,lw],['T-shirts or tops',d,lw]]);
+  if(a.hi>=25)A_(C,[['Shorts',Math.max(1,Math.ceil(d/3)),`highs of ${T(a.hi)}°C`],['Trousers',1]]);else A_(C,[['Trousers',Math.max(1,Math.ceil(d/3))]]);
+  if(!dayTrip)A_(C,[['Sleepwear',Math.max(1,Math.ceil(d/4))]]);
+  A_(C,['Comfortable walking shoes']);
+  A_(O,['Reusable water bottle','Sunglasses','Day bag']);
+  if(n>7)A_(O,[['Travel laundry detergent',0,`${n} day trip`]]);
+  /* weather */
+  const hot=`highs of ${T(a.hi)}°C`,lo=`lows of ${T(a.lo)}°C`;
+  if(a.hi>=25){A_(C,[['Extra T-shirts',2,hot]]);A_(W,[['Sun hat',0,hot]]);add(Ty,'sunscreen','Sunscreen',0,hot)}
+  if(a.mid)A_(W,[['Light jumper or hoodie',1,'mild days']]);
+  if(a.lo<10)A_(W,[['Warm jacket',1,lo],['Long sleeve layers',2,lo]]);
+  if(a.lo<0)A_(W,[['Thermal base layer',Math.min(Math.ceil(d/3)+1,3),lo],['Hat',0,lo],['Gloves',0,lo],['Scarf',0,lo],['Warm boots',0,lo]]);
+  if(a.rp>=40)A_(W,[['Rain jacket',1,`${Math.round(a.rp)}% rain chance`],['Compact umbrella',1,'rain likely']]);
+  if((a.wetShare??0)>=.5)A_(W,[['Waterproof shoes',1,'rain on half the days'],['Bag for wet clothes',1,'rain on half the days']]);
+  if(a.uv>=6){add(Ty,'sunscreen','Sunscreen SPF 50',0,'UV 6+');items.get('sunscreen').name='Sunscreen SPF 50';A_(Ty,[['Lip balm with SPF',0,'UV 6+']])}
+  if(a.wind>40)A_(W,[['Windproof layer',1,`wind up to ${Math.round(a.wind)} km/h`]]);
+  if(a.hotHum||(a.hi>=25&&(a.hum??0)>80))A_(W,[['Quick dry clothes',0,'hot and humid'],['Anti chafe balm',0,'hot and humid']]);
+  /* activities */
+  if(has('beach'))A_('Beach',[['Swimwear',2],'Beach towel','Flip flops','Cover up','Waterproof phone pouch','After sun']);
+  if(has('surf')){const sea=a.sea??(a.hi-4);A_('Surfing',[sea<20?['Wetsuit',1,sea<16?'cold water, 4/3mm':'cool water, 3/2mm']:['Rash vest',1,'warm water'],'Surf wax','Reef safe sunscreen','Leash','Ear plugs',['Board bag',0,'if you bring a board']])}
+  if(has('dinner'))A_('Nice dinners',[['Smart outfits',Math.max(1,Math.ceil(d/3)),'one per 3 dinners'],'Smart shoes','Belt','Small going out bag or jacket']);
+  if(has('bday'))A_('Birthday visit',['Birthday present','Birthday card','Gift bag or wrapping','Party outfit','Smart shoes',['Thank you gift for your host',0,'staying with them']]);
+  if(has('climb')){const bo=trip.crag==='boulder';A_('Climbing trip',bo?['Climbing shoes','Chalk bag and chalk','Finger tape','Brush','Approach shoes','Nail clippers']:['Climbing shoes','Harness','Chalk bag and chalk','Belay device and locking carabiners','Helmet','Finger tape','Brush','Approach shoes','Nail clippers']);if(trip.crag==='crag'||trip.crag===true)A_('Climbing trip',['Rope','Quickdraws','Guidebook'],'outdoor crag');if(bo)A_('Climbing trip',['Crash pad','Skin balm'],'bouldering')}
+  if(has('football'))A_('Football away day',['Boots','Astro trainers','Shin pads','Match socks',['Kit',0,"if your club doesn't provide it"],'Tracksuit or warm layer','Slides','Reusable water bottle','Snacks','Strapping tape','Spare laces','Stud key','Bag for muddy kit']);if(has('football'))A_('Football away day',['Towel','Shower gel',...(dayTrip?['Shampoo']:[]),'Wash bag','Hair or skin products','Clean change of clothes','Spare underwear and socks'],'post match shower');
+  if(has('hike'))A_('Hiking',['Hiking boots','Daypack','Blister plasters','Snacks','Head torch']);
+  if(has('work'))A_('Business',[['Work outfits',d,'one per work day'],'Laptop and charger','Notebook']);
+  if(has('gym'))A_('Gym or running',['Trainers',['Workout clothes',Math.max(1,Math.ceil(d/2)),'one set per 2 sessions']]);
+  if(has('ski'))A_('Skiing',['Ski jacket','Ski trousers','Goggles',['Thermal base layer',2],'Ski socks']);
+  A.filter(k=>k.startsWith('c:')).forEach(k=>A_(k.slice(2),[`Kit for ${k.slice(2)}`]));
+  return [...items.values()];
+}
+const keyOf=t=>'pl:'+[t.dest.toLowerCase(),t.d1||'',t.d2||'',t.days].join('|');
+function render(){
+  const t=state.trip;if(!t){$('#list').innerHTML='';return}
+  if(!state.wx){$('#list').innerHTML='<p class="err" style="column-span:all">Pick the weather above first (Hot, Warm, Mild, Cold or Freezing, and tick Rainy if it applies). The list depends on it, so it won\'t guess.</p>';$('#cnt').textContent='';$('#pi').style.width='0';$('#lt').textContent=`${t.dest}, ${t.days} day${t.days>1?'s':''}`;return}
+  const k=keyOf(t),checks=store.get(k+':chk',{}),extra=store.get(k+':add',[]),hidden=store.get(k+':hide',[]);
+  const items=build(t,state.wx).filter(i=>!hidden.includes(i.id)).concat(extra.filter(i=>!hidden.includes(i.id)));
+  const cats=[...CATS,...new Set(items.map(i=>i.cat).filter(c=>!CATS.includes(c)))];
+  $('#list').innerHTML=cats.map(c=>{const its=items.filter(i=>i.cat===c);if(!its.length&&!CATS.includes(c))return'';const done=its.filter(i=>checks[i.id]).length;
+    return `<section class="cat"><h3>${esc(c)}<small>${done}/${its.length}</small></h3><ul>${its.map(i=>`<li class="${checks[i.id]?'done':''}"><input type="checkbox" id="i-${esc(i.id)}" data-id="${esc(i.id)}" ${checks[i.id]?'checked':''}><label for="i-${esc(i.id)}">${esc(i.name)}${i.why&&i.why.length?`<span class="why">${esc(i.why.join(', '))}</span>`:''}</label>${i.qty?`<span class="qty">× ${i.qty}</span>`:''}<button class="x" data-rm="${esc(i.id)}" aria-label="Remove ${esc(i.name)}" title="Remove">×</button></li>`).join('')}</ul><form class="add" data-cat="${esc(c)}"><input type="text" placeholder="Add an item" aria-label="Add item to ${esc(c)}"><button>Add</button></form></section>`}).join('');
+  const total=items.length,done=items.filter(i=>checks[i.id]).length;
+  $('#cnt').textContent=`${done} of ${total} packed`;$('#pi').style.width=(total?done/total*100:0)+'%';
+  const dates=t.d1?`, ${new Date(t.d1+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})} to ${new Date(t.d2+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})}`:'';
+  $('#lt').textContent=`${t.dest}, ${t.days} day${t.days>1?'s':''}${dates}`;
+}
+$('#list').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;const k=keyOf(state.trip)+':chk',c=store.get(k,{});e.target.checked?c[id]=1:delete c[id];store.set(k,c);render()});
+$('#list').addEventListener('click',e=>{const id=e.target.dataset.rm;if(!id)return;const k=keyOf(state.trip)+':hide',h=store.get(k,[]);h.push(id);store.set(k,h);render()});
+$('#list').addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=f.querySelector('input').value.trim();if(!v)return;const k=keyOf(state.trip)+':add',x=store.get(k,[]);x.push({id:'u-'+Date.now(),cat:f.dataset.cat,name:v,qty:null,why:[]});store.set(k,x);render();const nf=[...document.querySelectorAll('#list form')].find(q=>q.dataset.cat===f.dataset.cat);nf&&nf.querySelector('input').focus()});
+$('#clr').onclick=()=>{if(state.trip){store.set(keyOf(state.trip)+':chk',{});render()}};
+function saveLast(){store.set('pl2:last',{trip:state.trip,wx:state.wx,custom:state.custom})}
+
+/* ---------- go ---------- */
+async function lookup(t,allowClaude){
+  if(!t.d1)return null;
+  try{return await openMeteo(t.dest,t.d1,t.d2)}catch(e){if(e.nf)throw e}
+  if(!allowClaude)return null;
+  return claudeClimate(t.dest,t.d1,t.d2);
+}
+$('#f').addEventListener('submit',async e=>{
+  e.preventDefault();if(busy)return;
+  const dest=$('#dest').value.trim();if(!dest)return;
+  let d1=$('#d1').value,d2=$('#d2').value,days=Math.max(1,+$('#nd').value||1);
+  if(d1&&(!d2||d2<d1))d2=addDays(d1,days-1);
+  if(d1)days=diff(d1,d2)+1;
+  if(days>60){drawWx('<p class="err">That is longer than 60 days. Pick shorter dates.</p>');return}
+  state.trip={dest,d1,d2,days,acts:[...state.acts],intl:$('#intl').checked,crag:$('#crag').value};
+  busy=true;$('#go').disabled=true;$('#go').textContent='Checking the weather...';
+  drawWx(`<p class="wxnote">Looking up ${esc(dest)}${d1?' for your dates':''}...</p>`);
+  try{state.wx=await lookup(state.trip,true);if(state.wx)state.wx.place=state.wx.place||dest;drawWx(d1?null:'<p class="err">No dates given, so there is no weather to check. Add dates, or pick the weather below.</p>')}
+  catch(err){state.wx=null;drawWx(err.nf?`<p class="err">Couldn't find "${esc(dest)}". Try the nearest city name. Or pick the weather below.</p>`:'<p class="err">Couldn\'t get the weather for those dates. Pick the conditions below to see your list.</p>')}
+  busy=false;$('#go').disabled=false;$('#go').textContent='Make my list';
+  saveLast();render();
+  document.querySelector('.bar').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+});
+
+/* ---------- boot ---------- */
+const last=store.get('pl2:last',null);
+if(last&&last.trip){
+  state.trip=last.trip;state.wx=last.wx;state.custom=last.custom||[];state.acts=new Set(last.trip.acts);
+  $('#dest').value=last.trip.dest;$('#d1').value=last.trip.d1||'';$('#d2').value=last.trip.d2||'';$('#nd').value=last.trip.days;$('#intl').checked=last.trip.intl;$('#crag').value=['indoor','crag','boulder'].includes(last.trip.crag)?last.trip.crag:'indoor';
+}else{
+  /* example trip so the page opens working; replace with yours */
+  const d1=addDays(today,10),d2=addDays(d1,5);
+  state.trip={dest:'Lisbon',d1,d2,days:6,acts:['beach','surf','dinner'],intl:true};
+  state.acts=new Set(state.trip.acts);
+  $('#dest').value='Lisbon';$('#d1').value=d1;$('#d2').value=d2;$('#nd').value=6;
+  state.wx={place:'Lisbon, Portugal (example)',source:'example',note:'Example trip with typical early winter weather. Enter your own trip above',agg:{hi:16,lo:9,rp:45,uv:2,snow:false,sea:16,wind:25,wetShare:.4,mid:true},summary:'Mild days, cool nights, a fair chance of showers.'};
+  lookup(state.trip,false).then(w=>{if(w&&state.trip.dest==='Lisbon'){state.wx=w;drawWx();render()}}).catch(()=>{});
+}
+drawChips();cragShow();drawWx();render();
+}
+</script>
